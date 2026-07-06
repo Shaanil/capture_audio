@@ -1,21 +1,32 @@
-import sounddevice as sd
-import soundfile as sf
+import pyaudio
+import wave
 
-Rate = 48000
-Channels = 1
+p = pyaudio.PyAudio()
+
+FPS = 2000
+CHANNELS = 1
+FORMAT = pyaudio.paInt16
+RATE = 48000
+
+stream = p.open(format=FORMAT, channels=CHANNELS, rate=RATE, input=True, frames_per_buffer=FPS)
+
+print("Say Something...")
+
 seconds = 5
+frames = []
 
-print("Recording...")
+for i in range (0,int(RATE/FPS*seconds)):
+    data = stream.read(FPS)
+    frames.append(data)
 
-audio = sd.rec(
-    int(seconds * Rate),
-    samplerate=Rate,
-    channels=Channels,
-    dtype='int16'
-)
+stream.close()
+p.terminate()
 
-sd.wait()
+obj = wave.open('test.wav', 'wb')
+print(type(obj))
 
-print("Done")
-
-sf.write("output.wav", audio, Rate)
+obj.setnchannels(CHANNELS)
+obj.setsampwidth(p.get_sample_size(FORMAT))
+obj.setframerate(RATE)
+obj.writeframes(b''.join(frames))
+obj.close()
