@@ -1,0 +1,24 @@
+import wave
+import matplotlib.pyplot as plt
+import numpy as np
+
+obj = wave.open('test.wav', 'rb')
+
+sample_frames = obj.getframerate()
+n_samples = obj.getnframes()
+signal_wave = obj.readframes(-1)
+obj.close()
+
+t_audio = n_samples/sample_frames
+print("Total time duration of audio:", t_audio, "seconds")
+
+signal_array = np.frombuffer(signal_wave, dtype=np.int16)
+times = np.linspace(0, t_audio, num=n_samples)
+
+plt.figure(figsize=(15, 5))
+plt.plot(times, signal_array)
+plt.title('Audio Signal')
+plt.ylabel('Amplitude')
+plt.xlabel('Time (s)')
+plt.xlim(0, t_audio)
+plt.show()

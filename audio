@@ -1,0 +1,30 @@
+import sounddevice as sd
+import speech_recognition as sr
+
+r = sr.Recognizer()
+
+# Define recording parameters
+sample_rate = 16000  # Preferred standard for SpeechRecognition / Whisper
+duration = 5  # Seconds to listen
+
+print("Listening for 5 seconds...")
+
+# Capture raw audio from the hardware using sounddevice
+audio_data = sd.rec(
+    int(duration * sample_rate), samplerate=sample_rate, channels=1, dtype="int16"
+)
+sd.wait()  # Wait until the recording finishes
+
+# Convert raw numpy arrays into SpeechRecognition format
+audio_bytes = audio_data.tobytes()
+audio_source = sr.AudioData(audio_bytes, sample_rate, 2)
+
+print("Processing speech...")
+try:
+    # Use the local recognizer wrapper or cloud endpoint
+    text = r.recognize_google(audio_source)
+    print(f"You said: {text}")
+except sr.UnknownValueError:
+    print("Could not understand the audio.")
+except sr.RequestError as e:
+    print(f"Could not request results; {e}")

@@ -1,0 +1,21 @@
+import sounddevice as sd
+import soundfile as sf
+
+Rate = 48000
+Channels = 1
+seconds = 5
+
+print("Recording...")
+
+audio = sd.rec(
+    int(seconds * Rate),
+    samplerate=Rate,
+    channels=Channels,
+    dtype='int16'
+)
+
+sd.wait()
+
+print("Done")
+
+sf.write("output.wav", audio, Rate)
