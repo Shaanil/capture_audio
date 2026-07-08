@@ -1,0 +1,49 @@
+import whisper
+import sounddevice as sd
+import scipy.io.wavfile as wav
+import tempfile
+import os
+
+# Load Whisper model
+# Options: tiny, base, small, medium, large
+model = whisper.load_model("large")
+
+sample_rate = 16000
+
+while True:
+    print("Listening... Speak now")
+
+    seconds = 10  # recording length
+    audio = sd.rec(
+        int(seconds * sample_rate),
+        samplerate=sample_rate,
+        channels=1,
+        dtype="int16"
+    )
+    sd.wait()
+
+    # Save temporary audio file
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+        filename = f.name
+
+    wav.write(filename, sample_rate, audio)
+
+    try:
+        # Transcribe locally
+        result = model.transcribe(filename,
+        language="si",
+        initial_prompt="සිංහල භාෂාවෙන් කතා කරයි.",
+        condition_on_previous_text=False,
+        fp16=False,
+        no_speech_threshold=0.6)
+
+        text = result["text"]
+        
+        print(result["language"])
+        print(result["text"])
+
+    except Exception as e:
+        print("Error:", e)
+
+    finally:
+        os.remove(filename)

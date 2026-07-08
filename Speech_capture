@@ -7,7 +7,7 @@ while True:
         print("Listening...")
         audio = recognizer.listen(source)
         try:
-            text = recognizer.recognize_google(audio)
+            text = recognizer.recognize_google(audio , language="si-LK")
             print(f"You said: {text}")
         except speech_recognition.UnknownValueError:
             print("Sorry, I could not understand the audio.")
